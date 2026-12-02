@@ -129,6 +129,36 @@ fn usize_arith() {
 }
 
 #[test]
+fn arith_disabled() {
+    // would conflict with the derived impls if `arith = "disabled"` didn't omit them
+    #[derive(Idx)]
+    #[indexland(arith = "disabled")]
+    struct FooId(u32);
+    impl core::ops::Add for FooId {
+        type Output = Self;
+        fn add(self, _: Self) -> Self {
+            self
+        }
+    }
+
+    #[derive(Idx)]
+    #[indexland(arith = "disabled")]
+    enum Foo {
+        A,
+        B,
+    }
+    impl core::ops::Add for Foo {
+        type Output = Self;
+        fn add(self, _: Self) -> Self {
+            self
+        }
+    }
+
+    assert_eq!(FooId(1) + FooId(2), FooId(1));
+    assert_eq!(Foo::A + Foo::B, Foo::A);
+}
+
+#[test]
 fn usize_compatible() {
     #[derive(Idx)]
     #[indexland(idx_compat(usize))]

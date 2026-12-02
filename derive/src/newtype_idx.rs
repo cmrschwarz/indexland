@@ -313,13 +313,13 @@ fn fill_derivation_list(ctx: &mut NewtypeCtx, rich_defaults: bool) {
     ctx.add_deriv_shared(rich_defaults, "Default", derive_default);
     ctx.add_deriv_shared(rich_defaults, "Clone", derive_clone);
     ctx.add_deriv_shared(rich_defaults, "Copy", derive_copy);
-    ctx.add_deriv_custom(rich_defaults, "Add", newtype_derive_add);
-    ctx.add_deriv_custom(rich_defaults, "Sub", newtype_derive_sub);
+    ctx.add_deriv_custom(rich_defaults && base_arith, "Add", newtype_derive_add);
+    ctx.add_deriv_custom(rich_defaults && base_arith, "Sub", newtype_derive_sub);
     ctx.add_deriv_custom(full_arith, "Mul", newtype_derive_mul);
     ctx.add_deriv_custom(full_arith, "Div", newtype_derive_div);
     ctx.add_deriv_custom(full_arith, "Rem", newtype_derive_rem);
-    ctx.add_deriv_shared(rich_defaults, "AddAssign", derive_add_assign);
-    ctx.add_deriv_shared(rich_defaults, "SubAssign", derive_sub_assign);
+    ctx.add_deriv_shared(rich_defaults && base_arith, "AddAssign", derive_add_assign);
+    ctx.add_deriv_shared(rich_defaults && base_arith, "SubAssign", derive_sub_assign);
     ctx.add_deriv_shared(full_arith, "MulAssign", derive_mul_assign);
     ctx.add_deriv_shared(full_arith, "DivAssign", derive_div_assign);
     ctx.add_deriv_shared(full_arith, "RemAssign", derive_rem_assign);

@@ -236,10 +236,10 @@ fn fill_derivation_list(ctx: &mut EnumCtx, rich_defaults: bool) {
     ctx.add_deriv_shared(rich_defaults, "Default", derive_default);
     ctx.add_deriv_shared(rich_defaults, "Clone", derive_clone);
     ctx.add_deriv_shared(rich_defaults, "Copy", derive_copy);
-    ctx.add_deriv_shared(rich_defaults, "Add", derive_add);
-    ctx.add_deriv_shared(rich_defaults, "AddAssign", derive_add_assign);
-    ctx.add_deriv_shared(rich_defaults, "Sub", derive_sub);
-    ctx.add_deriv_shared(rich_defaults, "SubAssign", derive_sub_assign);
+    ctx.add_deriv_shared(rich_defaults && base_arith, "Add", derive_add);
+    ctx.add_deriv_shared(rich_defaults && base_arith, "AddAssign", derive_add_assign);
+    ctx.add_deriv_shared(rich_defaults && base_arith, "Sub", derive_sub);
+    ctx.add_deriv_shared(rich_defaults && base_arith, "SubAssign", derive_sub_assign);
     ctx.add_deriv_shared(full_arith, "Mul", derive_mul);
     ctx.add_deriv_shared(full_arith, "MulAssign", derive_mul_assign);
     ctx.add_deriv_shared(full_arith, "Div", derive_div);
