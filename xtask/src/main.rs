@@ -181,7 +181,14 @@ fn main() {
     if args.clippy {
         println!("\n🧐 check + clippy 📎");
         run_cargo_nightly(["check", "--workspace"]);
-        run_cargo_nightly(["clippy", "--workspace"]);
+        run_cargo_nightly(["clippy", "--workspace", "--all-targets"]);
+        run_cargo_nightly([
+            "clippy",
+            "--workspace",
+            "--all-targets",
+            "--features",
+            "indexland/full",
+        ]);
     }
 
     if args.format {
