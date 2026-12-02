@@ -23,7 +23,7 @@ quote = "1.0"
 
 
 [dev-dependencies]
-indexland = { workspace = true, features = ["derive", "arrayvec"] }
+indexland = { path = "..", features = ["derive", "arrayvec"] }
 trybuild = "1.0"
 metamatch = "0.3"
 

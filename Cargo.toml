@@ -10,20 +10,14 @@ package.edition = "2024"
 # Remember to adjust `.github/workflows/ci.yml` and `tests/integration.rs` when changing this
 package.rust-version = "1.87"
 
-# Remember to update `[workspace.dependencies]` versions below aswell
-package.version = "0.2.1"
+# Remember to update the `indexland_derive` dependency version below aswell
+package.version = "0.3.0"
 
 package.license = "MIT OR Apache-2.0"
 package.authors = ["Christian Schwarz <cmrs@cmrs.io>"]
 package.repository = "https://github.com/cmrschwarz/indexland"
 package.categories = ["data-structures", "memory-management", "rust-patterns"]
 package.keywords = ["index", "collection", "container", "vec", "slice"]
-
-
-[workspace.dependencies]
-# versions must match the package.version specified above
-indexland = { version = "=0.2.1", path = ".", default-features = false }
-indexland_derive = { version = "=0.2.1", path = "./derive", default-features = false }
 
 
 [package]
@@ -44,7 +38,9 @@ description = "Newtype Indices for Rust Collection Types"
 name = "indexland"
 
 [dependencies.indexland_derive]
-workspace = true
+# must match workspace.package.version from above
+version = "=0.3.0"
+path = "derive"
 optional = true
 default-features = false
 
@@ -81,7 +77,7 @@ trybuild = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 rustversion = "1.0"
-indexland = { workspace = true, features = ["derive"] }
+indexland = { path = ".", features = ["derive"] }
 
 [features]
 default = ["std", "derive"]
