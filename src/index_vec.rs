@@ -102,6 +102,12 @@ impl<I, T> IndexVec<I, T> {
     pub fn capacity(&self) -> usize {
         self.data.capacity()
     }
+    /// Returns [`capacity`](Self::capacity) as an `I`.
+    ///
+    /// # Panics
+    ///
+    /// If the capacity is not a valid `I`, e.g. when it exceeds the variants of an
+    /// [`IdxEnum`](crate::IdxEnum). Without bounds checks this wraps around instead.
     pub fn capacity_idx(&self) -> I
     where
         I: Idx,

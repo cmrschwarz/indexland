@@ -92,6 +92,12 @@ impl<I, T> IndexVecDeque<I, T> {
     pub fn capacity(&self) -> usize {
         self.data.capacity()
     }
+    /// Returns [`capacity`](Self::capacity) as an `I`.
+    ///
+    /// # Panics
+    ///
+    /// If the capacity is not a valid `I`, e.g. when it exceeds the variants of an
+    /// [`IdxEnum`](crate::IdxEnum). Without bounds checks this wraps around instead.
     pub fn capacity_idx(&self) -> I
     where
         I: Idx,
@@ -186,6 +192,12 @@ impl<I, T> IndexVecDeque<I, T> {
     pub fn len(&self) -> usize {
         self.data.len()
     }
+    /// Returns [`len`](Self::len) as an `I`.
+    ///
+    /// # Panics
+    ///
+    /// If the length is not a valid `I`, e.g. when the container holds every variant
+    /// of an [`IdxEnum`](crate::IdxEnum). Without bounds checks this wraps around instead.
     pub fn len_idx(&self) -> I
     where
         I: Idx,

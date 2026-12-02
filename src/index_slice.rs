@@ -85,6 +85,12 @@ impl<I, T> IndexSlice<I, T> {
     pub const fn is_empty(&self) -> bool {
         self.data.is_empty()
     }
+    /// Returns [`len`](Self::len) as an `I`.
+    ///
+    /// # Panics
+    ///
+    /// If the length is not a valid `I`, e.g. when the container holds every variant
+    /// of an [`IdxEnum`](crate::IdxEnum). Without bounds checks this wraps around instead.
     pub fn len_idx(&self) -> I
     where
         I: Idx,

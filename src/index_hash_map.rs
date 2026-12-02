@@ -270,6 +270,12 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
     pub fn len(&self) -> usize {
         self.data.len()
     }
+    /// Returns [`len`](Self::len) as an `I`.
+    ///
+    /// # Panics
+    ///
+    /// If the length is not a valid `I`, e.g. when the container holds every variant
+    /// of an [`IdxEnum`](crate::IdxEnum). Without bounds checks this wraps around instead.
     pub fn len_idx(&self) -> I
     where
         I: Idx,
