@@ -136,9 +136,9 @@ use `type NodeId = usize`, but this negatively affects:
     [acknowledges](https://docs.rs/index_vec/0.1.4/src/index_vec/indexing.rs.html#113).
 
     We disable them by default, but offer opt-in support via
-    [`#[indexland(idx_compat(usize))]`](https://docs.rs/indexland_derive/latest/indexland_derive/derive.Idx.html#indexlandcompatible)
+    [`#[indexland(idx_compat(usize))]`](https://docs.rs/indexland_derive/latest/indexland_derive/derive.Idx.html#indexlandidx_compatt)
     and
-    [`#[indexland(arith_compat(usize))]`](https://docs.rs/indexland_derive/latest/indexland_derive/derive.Idx.html#indexlandusize_arith)
+    [`#[indexland(arith_compat(usize))]`](https://docs.rs/indexland_derive/latest/indexland_derive/derive.Idx.html#indexlandarith_compatt)
     respectively for cases where the ergonomic benefits are worth it.
 
 
