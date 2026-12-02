@@ -1,6 +1,6 @@
 # `indexland`
 
-[![github]](https://github.com/cmrschwarz/indexland/tree/main/crates/indexland)&ensp;
+[![github]](https://github.com/cmrschwarz/indexland)&ensp;
 [![github-build]](https://github.com/cmrschwarz/indexland/actions/workflows/ci.yml)&ensp;
 [![crates-io]](https://crates.io/crates/indexland)&ensp;
 [![msrv]](https://crates.io/crates/indexland)&ensp;
@@ -90,7 +90,7 @@ Use the `full` feature to enable all collections.
   [`NonMax<T>`](https://docs.rs/indexland/latest/indexland/struct.NonMax.html) for
   `Idx` compatible [Niche Optimizations](https://doc.rust-lang.org/std/option/index.html#representation).
 
-- Opt-in [`serde`](::serde) implementations for all Collections.
+- Opt-in [`serde`](https://docs.rs/serde) implementations for all Collections.
 
 ## Why ?
 Indexed collections are a powerful alternative to references or smart pointers.

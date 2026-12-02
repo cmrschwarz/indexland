@@ -5,4 +5,4 @@ error[E0277]: the trait bound `MyIdx2: SequenceIndex<MyIdx, indexland::IndexSlic
    |                    ^^^^^^^^^^^^^^^ the trait `IdxCompat<MyIdx>` is not implemented for `MyIdx2`
    |
    = note: required for `MyIdx2` to implement `SequenceIndex<MyIdx, indexland::IndexSlice<MyIdx, u8>>`
-   = note: required for `indexland::IndexSlice<MyIdx, u8>` to implement `Index<MyIdx2>`
+   = note: required for `IndexArray<MyIdx, u8, 3>` to implement `Index<MyIdx2>`

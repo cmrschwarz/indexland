@@ -238,6 +238,7 @@ fn enum_max_usize() {
     assert_eq!(Foo::B.saturating_add(Foo::C), Foo::C);
 }
 
+#[rustversion::attr(not(stable(1.87)), ignore = "ui tests only run on 1.87 (MSRV)")]
 #[test]
 fn ui() {
     let t = trybuild::TestCases::new();
