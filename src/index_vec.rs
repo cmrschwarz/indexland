@@ -373,7 +373,8 @@ impl<I, T> IndexVec<I, T> {
     where
         I: Idx,
     {
-        IndexEnumerate::new(I::ZERO, &self.data[range.canonicalize(self.data.len())])
+        let range = range.canonicalize(self.data.len());
+        IndexEnumerate::new_usize(range.start, &self.data[range])
     }
     pub fn iter_enumerated_range_mut(
         &mut self,
@@ -383,7 +384,7 @@ impl<I, T> IndexVec<I, T> {
         I: Idx,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &mut self.data[range])
+        IndexEnumerate::new_usize(range.start, &mut self.data[range])
     }
 
     pub fn iter_enumerated(&self) -> IndexEnumerate<I, core::slice::Iter<'_, T>>

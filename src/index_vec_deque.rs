@@ -152,7 +152,8 @@ impl<I, T> IndexVecDeque<I, T> {
     where
         I: Idx,
     {
-        IndexEnumerate::new(I::ZERO, self.data.range(range.canonicalize(self.len())))
+        let range = range.canonicalize(self.len());
+        IndexEnumerate::new_usize(range.start, self.data.range(range))
     }
     pub fn iter_enumerated_range_mut(
         &mut self,
@@ -162,7 +163,7 @@ impl<I, T> IndexVecDeque<I, T> {
         I: Idx,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, self.data.range_mut(range))
+        IndexEnumerate::new_usize(range.start, self.data.range_mut(range))
     }
     pub fn as_index_slices(&self) -> (&IndexSlice<I, T>, &IndexSlice<I, T>) {
         let (s1, s2) = self.data.as_slices();

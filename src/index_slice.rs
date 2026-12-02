@@ -913,7 +913,8 @@ impl<I, T> IndexSlice<I, T> {
     where
         I: Idx,
     {
-        IndexEnumerate::new(I::ZERO, &self.data[range.canonicalize(self.data.len())])
+        let range = range.canonicalize(self.data.len());
+        IndexEnumerate::new_usize(range.start, &self.data[range])
     }
 
     pub fn iter_enumerated_range_mut(
@@ -924,7 +925,7 @@ impl<I, T> IndexSlice<I, T> {
         I: Idx,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &mut self.data[range])
+        IndexEnumerate::new_usize(range.start, &mut self.data[range])
     }
 
     pub fn indices(&self) -> IndexRange<I>
@@ -2172,6 +2173,12 @@ where
 
 #[cfg(all(test, feature = "derive"))]
 mod test {
+    #[test]
+    fn iter_enumerated_range() {
+        let s = crate::IndexSlice::<u32, i32>::from_slice(&[00, 11, 22, 33]);
+        assert!(s.iter_enumerated_range(2..).eq([(2, &22), (3, &33)]));
+    }
+
     #[test]
     fn get_disjoint_mut() {
         use crate::{Idx, IndexArray, index_array};

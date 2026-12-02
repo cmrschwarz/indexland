@@ -173,7 +173,8 @@ impl<I, T, const CAP: usize> IndexSmallVec<I, T, CAP> {
     where
         I: Idx,
     {
-        IndexEnumerate::new(I::ZERO, &self.data[range.canonicalize(self.len())])
+        let range = range.canonicalize(self.len());
+        IndexEnumerate::new_usize(range.start, &self.data[range])
     }
     pub fn iter_enumerated_range_mut(
         &mut self,
@@ -183,7 +184,7 @@ impl<I, T, const CAP: usize> IndexSmallVec<I, T, CAP> {
         I: Idx,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &mut self.data[range])
+        IndexEnumerate::new_usize(range.start, &mut self.data[range])
     }
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, smallvec::IntoIter<[T; CAP]>>
     where

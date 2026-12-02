@@ -335,7 +335,7 @@ impl<I, T, S> IndexHashSet<I, T, S> {
         I: Idx,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &self.data[range])
+        IndexEnumerate::new_usize(range.start, &self.data[range])
     }
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, indexmap::set::IntoIter<T>>
     where

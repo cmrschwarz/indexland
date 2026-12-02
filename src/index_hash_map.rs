@@ -312,7 +312,7 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
         R: IndexRangeBounds<I>,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &self.data[range])
+        IndexEnumerate::new_usize(range.start, &self.data[range])
     }
     pub fn iter_enumerated_range_mut<R>(
         &mut self,
@@ -323,7 +323,7 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
         R: IndexRangeBounds<I>,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &mut self.data[range])
+        IndexEnumerate::new_usize(range.start, &mut self.data[range])
     }
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, indexmap::map::IntoIter<K, V>>
     where

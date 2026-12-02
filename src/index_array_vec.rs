@@ -324,7 +324,7 @@ impl<I, T, const CAP: usize> IndexArrayVec<I, T, CAP> {
         X: IdxCompat<I>,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &self.as_slice()[range])
+        IndexEnumerate::new_usize(range.start, &self.as_slice()[range])
     }
     pub fn iter_enumerated_range_mut<X, R: IndexRangeBounds<X>>(
         &mut self,
@@ -335,7 +335,7 @@ impl<I, T, const CAP: usize> IndexArrayVec<I, T, CAP> {
         X: IdxCompat<I>,
     {
         let range = range.canonicalize(self.len());
-        IndexEnumerate::new(I::ZERO, &mut self.as_mut_slice()[range])
+        IndexEnumerate::new_usize(range.start, &mut self.as_mut_slice()[range])
     }
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, IntoIter<T, CAP>>
     where

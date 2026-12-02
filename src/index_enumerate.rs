@@ -22,6 +22,20 @@ impl<I, BaseIter: Iterator> IndexEnumerate<I, BaseIter> {
             _phantom: PhantomData,
         }
     }
+
+    /// Like [`IndexEnumerate::new`], but takes the index of the first element
+    /// as a `usize`. Unlike `I`, this can represent the one-past-the-end index
+    /// of an enum, which may be the start of an empty range.
+    pub(crate) fn new_usize<IntoBaseIter: IntoIterator<IntoIter = BaseIter>>(
+        start: usize,
+        base_iter: IntoBaseIter,
+    ) -> Self {
+        Self {
+            next_idx: start,
+            base_iter: base_iter.into_iter(),
+            _phantom: PhantomData,
+        }
+    }
 }
 
 impl<I, It: Iterator> Iterator for IndexEnumerate<I, It>
