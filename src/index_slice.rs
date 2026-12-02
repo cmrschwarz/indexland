@@ -769,7 +769,7 @@ impl<I, T> IndexSlice<I, T> {
         I: Idx,
         SCI: SequenceIndex<I, IndexSlice<I, T>> + GetDisjointMutIndex<I>,
     {
-        let len = self.len_idx();
+        let len = self.len();
         // NB: The optimizer should inline the loops into a sequence
         // of instructions without additional branching.
         for (i, idx) in indices.iter().enumerate() {
@@ -1035,14 +1035,14 @@ pub enum GetDisjointMutError {
 /// `into_usize` conversion of the `Idx`, even if that conversion has changed
 /// the value / ordering.
 pub unsafe trait GetDisjointMutIndex<I>: Clone {
-    fn is_in_bounds(&self, len: I) -> bool;
+    fn is_in_bounds(&self, len: usize) -> bool;
     fn is_overlapping(&self, other: &Self) -> bool;
 }
 
 unsafe impl<I: Idx> GetDisjointMutIndex<I> for I {
     #[inline]
-    fn is_in_bounds(&self, len: I) -> bool {
-        self.into_usize() < len.into_usize()
+    fn is_in_bounds(&self, len: usize) -> bool {
+        self.into_usize() < len
     }
 
     #[inline]
@@ -1053,9 +1053,8 @@ unsafe impl<I: Idx> GetDisjointMutIndex<I> for I {
 
 unsafe impl<I: Idx> GetDisjointMutIndex<I> for Range<I> {
     #[inline]
-    fn is_in_bounds(&self, len: I) -> bool {
-        (self.start.into_usize() <= self.end.into_usize())
-            & (self.end.into_usize() <= len.into_usize())
+    fn is_in_bounds(&self, len: usize) -> bool {
+        (self.start.into_usize() <= self.end.into_usize()) & (self.end.into_usize() <= len)
     }
 
     #[inline]
@@ -1065,16 +1064,16 @@ unsafe impl<I: Idx> GetDisjointMutIndex<I> for Range<I> {
     }
 }
 
-unsafe impl<I: Idx + Ord> GetDisjointMutIndex<I> for RangeInclusive<I> {
+unsafe impl<I: Idx> GetDisjointMutIndex<I> for RangeInclusive<I> {
     #[inline]
-    fn is_in_bounds(&self, len: I) -> bool {
-        (self.start().into_usize() <= self.end().into_usize())
-            & (self.end().into_usize() < len.into_usize())
+    fn is_in_bounds(&self, len: usize) -> bool {
+        (self.start().into_usize() <= self.end().into_usize()) & (self.end().into_usize() < len)
     }
 
     #[inline]
     fn is_overlapping(&self, other: &Self) -> bool {
-        (self.start() <= other.end()) & (other.start() <= self.end())
+        (self.start().into_usize() <= other.end().into_usize())
+            & (other.start().into_usize() <= self.end().into_usize())
     }
 }
 
@@ -2189,9 +2188,9 @@ mod test {
 
     #[test]
     fn get_disjoint_mut() {
-        let mut arr: IndexArray<usize, i32, 5> = index_array![1, 2, 3, 4, 5];
+        let mut arr: IndexArray<I, i32, 5> = index_array![1, 2, 3, 4, 5];
 
-        let [arr_slice_1, arr_slice_2] = arr.get_disjoint_mut([0..=1, 3..=4]).unwrap();
+        let [arr_slice_1, arr_slice_2] = arr.get_disjoint_mut([I::A..=I::B, I::D..=I::E]).unwrap();
 
         assert_eq!(arr_slice_1.iter().copied().sum::<i32>(), 3);
         assert_eq!(arr_slice_2.iter().copied().sum::<i32>(), 9);
