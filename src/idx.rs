@@ -435,7 +435,7 @@ mod test {
             const ZERO: Self = Self::A;
             const ONE: Self = Self::B;
             const MAX: Self = Self::C;
-            const MAX_USIZE: usize = Self::VARIANT_COUNT;
+            const MAX_USIZE: usize = Self::VARIANT_COUNT - 1;
 
             fn from_usize(v: usize) -> Self {
                 match v {

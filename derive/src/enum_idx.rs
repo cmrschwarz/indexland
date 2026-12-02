@@ -36,6 +36,7 @@ fn enum_derive_idx(ctx: &EnumCtx) -> TokenStream {
     let var_zero = &idents[0];
     let var_one = &idents[1];
     let var_max = &idents[count - 1];
+    let max_usize = count - 1;
 
     let indices_1 = 0..count;
     let indices_2 = 0..count;
@@ -81,7 +82,7 @@ fn enum_derive_idx(ctx: &EnumCtx) -> TokenStream {
             const ZERO: Self = #name::#var_zero;
             const ONE: Self = #name::#var_one;
             const MAX: Self = #name::#var_max;
-            const MAX_USIZE: usize = #count;
+            const MAX_USIZE: usize = #max_usize;
 
             #[inline(always)]
             fn from_usize_unchecked(v: usize) -> Self {
@@ -311,6 +312,12 @@ pub fn derive_idx_enum_inner(
                 "This macro does not support enum variants with payload.",
             ));
         };
+        if let Some((_, discriminant)) = &variant.discriminant {
+            attrs.error_list.push(syn::Error::new_spanned(
+                discriminant,
+                "This macro does not support explicit enum discriminants.",
+            ));
+        }
         idents.push(&variant.ident);
         ident_strings.push(variant.ident.to_string());
     }

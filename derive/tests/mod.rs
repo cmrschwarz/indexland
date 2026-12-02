@@ -227,6 +227,18 @@ pub fn wrapping_add_on_enum() {
 }
 
 #[test]
+fn enum_max_usize() {
+    #[derive(Idx)]
+    enum Foo {
+        A,
+        B,
+        C,
+    }
+    assert_eq!(Foo::MAX_USIZE, 2);
+    assert_eq!(Foo::B.saturating_add(Foo::C), Foo::C);
+}
+
+#[test]
 fn ui() {
     let t = trybuild::TestCases::new();
     t.compile_fail("tests/ui/**/*.rs");

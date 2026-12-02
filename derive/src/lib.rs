@@ -88,7 +88,7 @@ pub fn derive_idx_enum(input: proc_macro::TokenStream) -> proc_macro::TokenStrea
 /// Which traits will be derived can be fully customized using [`#[indexland(omit(..))]`](Idx#indexlandomit)
 /// and [`#[indexland(only(..))]`](Idx#indexlandonly).
 ///
-/// This derive macro provides opponionated defaults. For more explicit control, consider using
+/// This derive macro provides opinionated defaults. For more explicit control, consider using
 /// [`indexland::IdxNewtype`](https://docs.rs/indexland/latest/indexland/trait.IdxNewtype.html)
 /// or [`indexland::IdxEnum`](https://docs.rs/indexland/latest/indexland/trait.IdxEnum.html)
 /// instead.

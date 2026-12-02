@@ -1,0 +1,5 @@
+error: This macro does not support explicit enum discriminants.
+ --> tests/ui/enum_explicit_discriminant.rs:6:9
+  |
+6 |     B = 5,
+  |         ^
