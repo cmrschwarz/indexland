@@ -170,9 +170,12 @@ impl<I, T> IndexVecDeque<I, T> {
         let (s1, s2) = self.data.as_slices();
         (IndexSlice::from_slice(s1), IndexSlice::from_slice(s2))
     }
-    pub fn as_mut_index_slices(&mut self) -> (&IndexSlice<I, T>, &IndexSlice<I, T>) {
+    pub fn as_mut_index_slices(&mut self) -> (&mut IndexSlice<I, T>, &mut IndexSlice<I, T>) {
         let (s1, s2) = self.data.as_mut_slices();
-        (IndexSlice::from_slice(s1), IndexSlice::from_slice(s2))
+        (
+            IndexSlice::from_mut_slice(s1),
+            IndexSlice::from_mut_slice(s2),
+        )
     }
     pub fn as_slices(&self) -> (&[T], &[T]) {
         self.data.as_slices()
@@ -202,19 +205,21 @@ impl<I, T> IndexVecDeque<I, T> {
     where
         R: IndexRangeBounds<I>,
     {
-        self.data.range(range.usize_range())
+        self.data.range(range.canonicalize(self.len()))
     }
     pub fn range_mut<R>(&mut self, range: R) -> alloc::collections::vec_deque::IterMut<'_, T>
     where
         R: IndexRangeBounds<I>,
     {
-        self.data.range_mut(range.usize_range())
+        let range = range.canonicalize(self.len());
+        self.data.range_mut(range)
     }
     pub fn drain<R>(&mut self, range: R) -> alloc::collections::vec_deque::Drain<'_, T>
     where
-        R: IndexRangeBounds<usize>,
+        R: IndexRangeBounds<I>,
     {
-        self.data.drain(range.usize_range())
+        let range = range.canonicalize(self.len());
+        self.data.drain(range)
     }
     pub fn clear(&mut self) {
         self.data.clear();
@@ -307,7 +312,7 @@ impl<I, T> IndexVecDeque<I, T> {
     {
         IndexVecDeque::from(self.data.split_off(at.into_usize()))
     }
-    pub fn append<D: AsMut<VecDeque<T>>>(&mut self, other: &mut D) {
+    pub fn append<D: AsMut<VecDeque<T>>>(&mut self, mut other: D) {
         self.data.append(other.as_mut());
     }
     pub fn retain<F>(&mut self, f: F)
@@ -458,6 +463,27 @@ impl<I> std::io::BufRead for IndexVecDeque<I, u8> {
 
     fn consume(&mut self, amount: usize) {
         self.data.consume(amount);
+    }
+}
+
+impl<I, T> AsRef<VecDeque<T>> for IndexVecDeque<I, T> {
+    fn as_ref(&self) -> &VecDeque<T> {
+        &self.data
+    }
+}
+impl<I, T> AsMut<VecDeque<T>> for IndexVecDeque<I, T> {
+    fn as_mut(&mut self) -> &mut VecDeque<T> {
+        &mut self.data
+    }
+}
+impl<I, T> AsRef<IndexVecDeque<I, T>> for IndexVecDeque<I, T> {
+    fn as_ref(&self) -> &IndexVecDeque<I, T> {
+        self
+    }
+}
+impl<I, T> AsMut<IndexVecDeque<I, T>> for IndexVecDeque<I, T> {
+    fn as_mut(&mut self) -> &mut IndexVecDeque<I, T> {
+        self
     }
 }
 

@@ -527,6 +527,16 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
     }
 }
 
+impl<I, K, V, S> Extend<(K, V)> for IndexHashMap<I, K, V, S>
+where
+    K: Hash + Eq,
+    S: BuildHasher,
+{
+    fn extend<II: IntoIterator<Item = (K, V)>>(&mut self, iter: II) {
+        self.data.extend(iter);
+    }
+}
+
 impl<'a, Idx, K, V, S> Extend<(&'a K, &'a V)> for IndexHashMap<Idx, K, V, S>
 where
     K: Hash + Eq + Copy,
@@ -582,6 +592,16 @@ where
     type Output = V;
     fn index(&self, key: &Q) -> &V {
         self.data.index(key)
+    }
+}
+
+impl<I, K, V, Q: ?Sized, S> IndexMut<&Q> for IndexHashMap<I, K, V, S>
+where
+    Q: Hash + Equivalent<K>,
+    S: BuildHasher,
+{
+    fn index_mut(&mut self, key: &Q) -> &mut V {
+        self.data.index_mut(key)
     }
 }
 

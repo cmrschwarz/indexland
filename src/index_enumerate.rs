@@ -2,6 +2,7 @@ use core::marker::PhantomData;
 
 use crate::Idx;
 
+#[derive(Clone)]
 pub struct IndexEnumerate<I, BaseIter> {
     next_idx: usize,
     base_iter: BaseIter,
@@ -34,6 +35,25 @@ impl<I, BaseIter: Iterator> IndexEnumerate<I, BaseIter> {
         Self {
             next_idx: start,
             base_iter: base_iter.into_iter(),
+            _phantom: PhantomData,
+        }
+    }
+}
+
+impl<I, BaseIter: core::fmt::Debug> core::fmt::Debug for IndexEnumerate<I, BaseIter> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("IndexEnumerate")
+            .field("next_idx", &self.next_idx)
+            .field("base_iter", &self.base_iter)
+            .finish()
+    }
+}
+
+impl<I, BaseIter: Default> Default for IndexEnumerate<I, BaseIter> {
+    fn default() -> Self {
+        Self {
+            next_idx: 0,
+            base_iter: BaseIter::default(),
             _phantom: PhantomData,
         }
     }

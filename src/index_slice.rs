@@ -18,7 +18,7 @@ use core::{
 use serde::{Serialize, Serializer};
 
 #[cfg(feature = "std")]
-use std::io::{BufRead, Read};
+use std::io::{BufRead, Read, Write};
 
 #[cfg(feature = "alloc")]
 use alloc::{borrow::Cow, borrow::ToOwned, boxed::Box, rc::Rc, sync::Arc, vec::Vec};
@@ -1017,6 +1017,10 @@ impl<'a, I, T> DoubleEndedIterator for Windows<'a, I, T> {
         Some(IndexSlice::from_slice(self.windows.nth_back(n)?))
     }
 }
+
+impl<I, T> ExactSizeIterator for Windows<'_, I, T> {}
+
+impl<I, T> core::iter::FusedIterator for Windows<'_, I, T> {}
 
 // ===== get_disjoint_mut =====
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -2026,6 +2030,22 @@ where
 }
 
 #[cfg(feature = "std")]
+impl<I> Write for &mut IndexSlice<I, u8> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        // `Write for &mut [u8]` advances the slice past the written bytes,
+        // so we have to move it out of `self` and put the remainder back.
+        let mut slice = <&mut [u8]>::from(core::mem::take(self));
+        let res = slice.write(buf);
+        *self = IndexSlice::from_mut_slice(slice);
+        res
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+#[cfg(feature = "std")]
 impl<I> Read for &IndexSlice<I, u8> {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         std::io::Read::read(&mut &self.data, buf)
@@ -2172,6 +2192,18 @@ mod test {
         C,
         D,
         E,
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn write() {
+        use std::io::Write;
+        let mut buf = [0u8; 4];
+        let mut s = IndexSlice::<u32, u8>::from_mut_slice(&mut buf);
+        s.write_all(&[1, 2]).unwrap();
+        s.write_all(&[3]).unwrap();
+        assert_eq!(s.len(), 1);
+        assert_eq!(buf, [1, 2, 3, 0]);
     }
 
     #[test]

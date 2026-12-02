@@ -1,6 +1,6 @@
 use core::{
     borrow::{Borrow, BorrowMut},
-    fmt::{Debug, Display},
+    fmt::Debug,
     hash::Hash,
     marker::PhantomData,
     mem::{ManuallyDrop, MaybeUninit},
@@ -132,15 +132,6 @@ impl<I, T, const CAP: usize> Default for IndexArrayVec<I, T, CAP> {
 impl<I, T: Debug, const CAP: usize> Debug for IndexArrayVec<I, T, CAP> {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         Debug::fmt(&self.data, f)
-    }
-}
-
-impl<I, T, const CAP: usize> Display for IndexArrayVec<I, T, CAP>
-where
-    [T]: Display,
-{
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        Display::fmt(&self.as_slice(), f)
     }
 }
 
@@ -557,6 +548,15 @@ where
 
 impl<I, T, const CAP: usize> Eq for IndexArrayVec<I, T, CAP> where T: Eq {}
 
+impl<I, T, const CAP: usize> Ord for IndexArrayVec<I, T, CAP>
+where
+    T: Ord,
+{
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        self.as_slice().cmp(other.as_slice())
+    }
+}
+
 impl<I, T, const CAP: usize> Hash for IndexArrayVec<I, T, CAP>
 where
     T: Hash,
@@ -569,14 +569,26 @@ where
 impl<T, const N: usize> Iterator for IntoIter<T, N> {
     type Item = T;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.alive
             .next()
             .map(|i| unsafe { self.data[i].assume_init_read() })
     }
+
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.alive.size_hint()
+    }
+
+    #[inline]
+    fn count(self) -> usize {
+        self.len()
+    }
 }
 
 impl<T, const N: usize> DoubleEndedIterator for IntoIter<T, N> {
+    #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
         self.alive
             .next_back()
@@ -584,21 +596,57 @@ impl<T, const N: usize> DoubleEndedIterator for IntoIter<T, N> {
     }
 }
 
+impl<T, const N: usize> ExactSizeIterator for IntoIter<T, N> {}
+
+impl<T, const N: usize> core::iter::FusedIterator for IntoIter<T, N> {}
+
 impl<T, const N: usize> Drop for IntoIter<T, N> {
     fn drop(&mut self) {
-        unsafe { core::ptr::drop_in_place(self.as_slice()) }
+        unsafe { core::ptr::drop_in_place(self.as_mut_slice()) }
+    }
+}
+
+impl<T: Clone, const N: usize> Clone for IntoIter<T, N> {
+    fn clone(&self) -> Self {
+        let mut new = Self {
+            data: [const { MaybeUninit::uninit() }; N],
+            alive: self.alive.start..self.alive.start,
+        };
+        for (src, dst) in self
+            .as_slice()
+            .iter()
+            .zip(&mut new.data[self.alive.clone()])
+        {
+            *dst = MaybeUninit::new(src.clone());
+            // keep `alive` in sync so a panicking `clone` drops only initialized elements
+            new.alive.end += 1;
+        }
+        new
+    }
+}
+
+impl<T: Debug, const N: usize> Debug for IntoIter<T, N> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_tuple("IntoIter").field(&self.as_slice()).finish()
     }
 }
 
 impl<T, const N: usize> IntoIter<T, N> {
-    fn as_slice(&mut self) -> &mut [T] {
-        unsafe { &mut *self.as_mut_slice() }
+    pub fn as_slice(&self) -> &[T] {
+        unsafe {
+            core::slice::from_raw_parts(
+                self.data.as_ptr().cast::<T>().add(self.alive.start),
+                self.alive.len(),
+            )
+        }
     }
-    fn as_mut_slice(&mut self) -> *mut [T] {
-        core::ptr::slice_from_raw_parts_mut(
-            unsafe { self.data.as_mut_ptr().cast::<T>().add(self.alive.start) },
-            self.alive.end - self.alive.start,
-        )
+    pub fn as_mut_slice(&mut self) -> &mut [T] {
+        unsafe {
+            core::slice::from_raw_parts_mut(
+                self.data.as_mut_ptr().cast::<T>().add(self.alive.start),
+                self.alive.len(),
+            )
+        }
     }
 }
 
@@ -661,5 +709,20 @@ where
         }
 
         deserializer.deserialize_seq(IndexArrayVecVisitor::<I, T, CAP>(PhantomData))
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use crate::IndexArrayVec;
+
+    #[test]
+    fn into_iter_clone() {
+        let v = IndexArrayVec::<u32, _, 4>::from_array([1, 2, 3, 4]);
+        let mut it = v.into_iter();
+        assert_eq!(it.next(), Some(1));
+        assert_eq!(it.next_back(), Some(4));
+        assert!(it.clone().eq([2, 3]));
+        assert_eq!(it.len(), 2);
     }
 }

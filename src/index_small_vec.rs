@@ -7,6 +7,7 @@ use std::{
     fmt::Debug,
     marker::PhantomData,
     ops::{Deref, DerefMut},
+    vec::Vec,
 };
 
 #[cfg(feature = "serde")]
@@ -67,6 +68,30 @@ impl<I, T, const CAP: usize> From<SmallVec<[T; CAP]>> for IndexSmallVec<I, T, CA
 impl<I, T, const CAP: usize> From<IndexSmallVec<I, T, CAP>> for SmallVec<[T; CAP]> {
     fn from(value: IndexSmallVec<I, T, CAP>) -> Self {
         value.data
+    }
+}
+
+impl<I, T, const CAP: usize> From<Vec<T>> for IndexSmallVec<I, T, CAP> {
+    fn from(v: Vec<T>) -> Self {
+        Self::from(SmallVec::from_vec(v))
+    }
+}
+
+impl<I, T: Clone, const CAP: usize> From<&[T]> for IndexSmallVec<I, T, CAP> {
+    fn from(v: &[T]) -> Self {
+        Self::from(SmallVec::from(v))
+    }
+}
+
+impl<I, T, const CAP: usize> From<[T; CAP]> for IndexSmallVec<I, T, CAP> {
+    fn from(arr: [T; CAP]) -> Self {
+        Self::from(SmallVec::from_buf(arr))
+    }
+}
+
+impl<I, T, const CAP: usize> From<IndexArray<I, T, CAP>> for IndexSmallVec<I, T, CAP> {
+    fn from(arr: IndexArray<I, T, CAP>) -> Self {
+        Self::from(arr.into_array())
     }
 }
 

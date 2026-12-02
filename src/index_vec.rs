@@ -878,6 +878,15 @@ where
     }
 }
 
+impl<I, T, U, const N: usize> PartialEq<&[U; N]> for IndexVec<I, T>
+where
+    T: PartialEq<U>,
+{
+    fn eq(&self, other: &&[U; N]) -> bool {
+        self.as_slice() == other.as_slice()
+    }
+}
+
 impl<I1, I2, T, U, const N: usize> PartialEq<IndexArray<I2, U, N>> for IndexVec<I1, T>
 where
     T: PartialEq<U>,

@@ -427,6 +427,12 @@ impl<I, T> From<Slab<T>> for IndexSlab<I, T> {
     }
 }
 
+impl<I, T> From<IndexSlab<I, T>> for Slab<T> {
+    fn from(value: IndexSlab<I, T>) -> Self {
+        value.data
+    }
+}
+
 // ===== VacantEntry =====
 pub struct VacantEntry<'a, I, T> {
     base: slab::VacantEntry<'a, T>,

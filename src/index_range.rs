@@ -558,6 +558,8 @@ impl<I: Idx + Add<Output = I>> Iterator for IndexRangeFrom<I> {
     }
 }
 
+impl<I: Idx + Add<Output = I>> core::iter::FusedIterator for IndexRangeFrom<I> {}
+
 /// Iterator over the indices of a sequence, returned by e.g.
 /// [`IndexSlice::indices`](crate::IndexSlice::indices).
 ///
@@ -566,6 +568,7 @@ impl<I: Idx + Add<Output = I>> Iterator for IndexRangeFrom<I> {
 /// Using [`IndexRangeInclusive`] instead would drag along its awkward `exclusive`
 /// flag, a design we inherit from Rust std.
 /// So we simply store `usize`s and convert on yield.
+#[derive(Clone)]
 pub struct Indices<I> {
     start: usize,
     end: usize,
@@ -578,16 +581,6 @@ impl<I> Indices<I> {
         Self {
             start: 0,
             end: len,
-            _phantom: PhantomData,
-        }
-    }
-}
-
-impl<I> Clone for Indices<I> {
-    fn clone(&self) -> Self {
-        Self {
-            start: self.start,
-            end: self.end,
             _phantom: PhantomData,
         }
     }

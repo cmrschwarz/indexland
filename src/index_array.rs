@@ -1,5 +1,7 @@
 use super::Idx;
-use crate::{IdxEnum, index_enumerate::IndexEnumerate, index_slice::IndexSlice};
+use crate::{
+    IdxEnum, index_enumerate::IndexEnumerate, index_slice::IndexSlice, sequence::SequenceIndex,
+};
 
 use core::{
     borrow::{Borrow, BorrowMut},
@@ -7,7 +9,7 @@ use core::{
     hash::Hash,
     marker::PhantomData,
     mem::MaybeUninit,
-    ops::{Deref, DerefMut},
+    ops::{Deref, DerefMut, Index, IndexMut},
 };
 
 #[cfg(feature = "alloc")]
@@ -346,6 +348,27 @@ where
     }
 }
 
+impl<I, S, T, const N: usize> Index<S> for IndexArray<I, T, N>
+where
+    S: SequenceIndex<I, IndexSlice<I, T>>,
+{
+    type Output = S::Output;
+
+    #[inline(always)]
+    fn index(&self, index: S) -> &Self::Output {
+        index.index(self.as_index_slice())
+    }
+}
+
+impl<I, S, T, const N: usize> IndexMut<S> for IndexArray<I, T, N>
+where
+    S: SequenceIndex<I, IndexSlice<I, T>>,
+{
+    fn index_mut(&mut self, index: S) -> &mut Self::Output {
+        index.index_mut(self.as_mut_index_slice())
+    }
+}
+
 impl<I, T, const N: usize> IntoIterator for IndexArray<I, T, N> {
     type Item = T;
 
@@ -383,6 +406,17 @@ impl<I, T: PartialEq, const N: usize> PartialEq<IndexArray<I, T, N>> for IndexAr
 }
 impl<I, T: Eq, const N: usize> Eq for IndexArray<I, T, N> {}
 
+impl<I, T: PartialOrd, const N: usize> PartialOrd for IndexArray<I, T, N> {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        self.data.partial_cmp(&other.data)
+    }
+}
+impl<I, T: Ord, const N: usize> Ord for IndexArray<I, T, N> {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        self.data.cmp(&other.data)
+    }
+}
+
 impl<I, T: PartialEq, const N: usize> PartialEq<IndexArray<I, T, N>> for [T; N] {
     fn eq(&self, other: &IndexArray<I, T, N>) -> bool {
         self == &other.data
@@ -406,6 +440,20 @@ impl<I, T: PartialEq, const N: usize> PartialEq<[T]> for IndexArray<I, T, N> {
     }
 }
 
+impl<I, T: Copy, const N: usize> TryFrom<&[T]> for IndexArray<I, T, N> {
+    type Error = core::array::TryFromSliceError;
+
+    fn try_from(value: &[T]) -> Result<Self, Self::Error> {
+        Ok(IndexArray::from(<[T; N]>::try_from(value)?))
+    }
+}
+impl<I, T: Copy, const N: usize> TryFrom<&mut [T]> for IndexArray<I, T, N> {
+    type Error = core::array::TryFromSliceError;
+
+    fn try_from(value: &mut [T]) -> Result<Self, Self::Error> {
+        Ok(IndexArray::from(<[T; N]>::try_from(value)?))
+    }
+}
 impl<'a, I, T, const N: usize> TryFrom<&'a [T]> for &'a IndexArray<I, T, N> {
     type Error = core::array::TryFromSliceError;
 

@@ -10,7 +10,7 @@ use core::{
     fmt::Debug,
     hash::{BuildHasher, Hash},
     marker::PhantomData,
-    ops::{BitAnd, BitOr, BitXor, Deref, Index},
+    ops::{BitAnd, BitOr, BitXor, Deref, Index, Sub},
 };
 
 use indexmap::{
@@ -893,6 +893,37 @@ where
     fn bitxor(self, rhs: &IndexHashSet<I2, T, S2>) -> Self::Output {
         IndexHashSet::from(self.data.bitxor(&rhs.data))
     }
+}
+
+impl<T, I1, I2, S1, S2> Sub<&IndexHashSet<I2, T, S2>> for &IndexHashSet<I1, T, S1>
+where
+    T: Eq + Hash + Clone,
+    S1: BuildHasher + Default,
+    S2: BuildHasher,
+{
+    type Output = IndexHashSet<I1, T, S1>;
+
+    fn sub(self, rhs: &IndexHashSet<I2, T, S2>) -> Self::Output {
+        IndexHashSet::from(self.data.sub(&rhs.data))
+    }
+}
+
+impl<T, I1, I2, S1, S2> PartialEq<IndexHashSet<I2, T, S2>> for IndexHashSet<I1, T, S1>
+where
+    T: Hash + Eq,
+    S1: BuildHasher,
+    S2: BuildHasher,
+{
+    fn eq(&self, other: &IndexHashSet<I2, T, S2>) -> bool {
+        self.data == other.data
+    }
+}
+
+impl<I, T, S> Eq for IndexHashSet<I, T, S>
+where
+    T: Eq + Hash,
+    S: BuildHasher,
+{
 }
 
 impl<I, T, S> Clone for IndexHashSet<I, T, S>
