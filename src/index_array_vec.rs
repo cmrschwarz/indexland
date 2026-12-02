@@ -9,7 +9,7 @@ use core::{
 
 use arrayvec::{ArrayVec, CapacityError};
 
-use crate::{IdxCompat, IndexArray, IndexRangeBounds, Indices, index_enumerate::IndexEnumerate};
+use crate::{IndexArray, index_enumerate::IndexEnumerate};
 
 use super::{idx::Idx, index_slice::IndexSlice};
 
@@ -269,7 +269,7 @@ impl<I, T, const CAP: usize> IndexArrayVec<I, T, CAP> {
             core::ptr::drop_in_place(core::ptr::from_mut::<[T]>(self.as_mut_slice()));
         }
     }
-    pub fn truncate_len(&mut self, len: usize) {
+    pub fn truncate(&mut self, len: usize) {
         // > instead of >= is intentional, this improves codegen. See
         // https://doc.rust-lang.org/1.85.0/src/alloc/vec/mod.rs.html#1533
 
@@ -297,54 +297,18 @@ impl<I, T, const CAP: usize> IndexArrayVec<I, T, CAP> {
         self.push(v);
         id
     }
-    pub fn truncate(&mut self, new_end_index: I)
+    /// Same as [`truncate`](Self::truncate), but takes the new end as an index.
+    pub fn truncate_at(&mut self, end: I)
     where
         I: Idx,
     {
-        self.truncate_len(new_end_index.into_usize());
-    }
-    pub fn iter_enumerated(&self) -> IndexEnumerate<I, core::slice::Iter<'_, T>>
-    where
-        I: Idx,
-    {
-        IndexEnumerate::new(I::ZERO, self.as_slice())
-    }
-    pub fn iter_enumerated_mut(&mut self) -> IndexEnumerate<I, core::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-    {
-        IndexEnumerate::new(I::ZERO, self.as_mut_slice())
-    }
-    pub fn iter_enumerated_range<X, R: IndexRangeBounds<X>>(
-        &self,
-        range: R,
-    ) -> IndexEnumerate<I, core::slice::Iter<'_, T>>
-    where
-        I: Idx,
-        X: IdxCompat<I>,
-    {
-        let range = range.canonicalize(self.len());
-        IndexEnumerate::new_usize(range.start, &self.as_slice()[range])
-    }
-    pub fn iter_enumerated_range_mut<X, R: IndexRangeBounds<X>>(
-        &mut self,
-        range: R,
-    ) -> IndexEnumerate<I, core::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-        X: IdxCompat<I>,
-    {
-        let range = range.canonicalize(self.len());
-        IndexEnumerate::new_usize(range.start, &mut self.as_mut_slice()[range])
+        self.truncate(end.into_usize());
     }
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, IntoIter<T, CAP>>
     where
         I: Idx,
     {
         IndexEnumerate::new(I::ZERO, self)
-    }
-    pub fn indices(&self) -> Indices<I> {
-        Indices::new(self.len())
     }
     pub fn capacity(&self) -> usize {
         CAP

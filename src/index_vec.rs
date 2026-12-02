@@ -1,5 +1,5 @@
 use crate::{
-    IdxCompat, IndexArray, IndexRangeBounds, IndexVecDeque, index_enumerate::IndexEnumerate,
+    IndexArray, IndexRangeBounds, IndexVecDeque, index_enumerate::IndexEnumerate,
     sequence::SequenceIndex,
 };
 
@@ -28,7 +28,7 @@ use alloc::{
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use super::{idx::Idx, index_range::Indices, index_slice::IndexSlice};
+use super::{idx::Idx, index_slice::IndexSlice};
 
 /// Create an [`IndexVec`] containing the arguments.
 ///
@@ -125,11 +125,8 @@ impl<I, T> IndexVec<I, T> {
         self.data.shrink_to_fit();
     }
 
-    pub fn shrink_to(&mut self, cap: I)
-    where
-        I: Idx,
-    {
-        self.data.shrink_to(cap.into_usize());
+    pub fn shrink_to(&mut self, min_capacity: usize) {
+        self.data.shrink_to(min_capacity);
     }
 
     pub fn into_boxed_index_slice(self) -> Box<IndexSlice<I, T>> {
@@ -140,11 +137,16 @@ impl<I, T> IndexVec<I, T> {
         self.data.into_boxed_slice()
     }
 
-    pub fn truncate(&mut self, len: I)
+    pub fn truncate(&mut self, len: usize) {
+        self.data.truncate(len);
+    }
+
+    /// Same as [`truncate`](Self::truncate), but takes the new end as an index.
+    pub fn truncate_at(&mut self, end: I)
     where
         I: Idx,
     {
-        self.data.truncate(len.into_usize());
+        self.truncate(end.into_usize());
     }
 
     pub const fn as_index_slice(&self) -> &IndexSlice<I, T> {
@@ -172,15 +174,10 @@ impl<I, T> IndexVec<I, T> {
     }
 
     /// # Safety
-    /// - `len` must be less than or equal to [`Vec::capacity()`].
-    /// - The elements at [`Vec::len()`]..`len` must be initialized.
-    /// - `len` must map to a valid usize
-    pub unsafe fn set_len(&mut self, len: I)
-    where
-        I: Idx,
-    {
+    /// See [`Vec::set_len`].
+    pub unsafe fn set_len(&mut self, len: usize) {
         unsafe {
-            self.data.set_len(len.into_usize_unchecked());
+            self.data.set_len(len);
         }
     }
 
@@ -252,10 +249,9 @@ impl<I, T> IndexVec<I, T> {
         self.data.append(other.as_mut());
     }
 
-    pub fn drain<X, R>(&mut self, range: R) -> Drain<'_, T>
+    pub fn drain<R>(&mut self, range: R) -> Drain<'_, T>
     where
-        X: IdxCompat<I>,
-        R: IndexRangeBounds<X>,
+        R: IndexRangeBounds<I>,
     {
         self.data.drain(range.canonicalize(self.data.len()))
     }
@@ -310,10 +306,9 @@ impl<I, T> IndexVec<I, T> {
         self.data.extend_from_slice(slice.as_ref());
     }
 
-    pub fn extend_from_within<X, R>(&mut self, src: R)
+    pub fn extend_from_within<R>(&mut self, src: R)
     where
-        X: IdxCompat<I>,
-        R: IndexRangeBounds<X>,
+        R: IndexRangeBounds<I>,
         T: Clone,
     {
         self.data
@@ -334,14 +329,13 @@ impl<I, T> IndexVec<I, T> {
         self.data.dedup();
     }
 
-    pub fn splice<X, R, It>(
+    pub fn splice<R, It>(
         &mut self,
         range: R,
         replace_with: It,
     ) -> Splice<'_, <It as IntoIterator>::IntoIter>
     where
-        X: IdxCompat<I>,
-        R: IndexRangeBounds<X>,
+        R: IndexRangeBounds<I>,
         It: IntoIterator<Item = T>,
     {
         self.data
@@ -364,51 +358,11 @@ impl<I, T> IndexVec<I, T> {
         id
     }
 
-    // We have these because the slice deref version takes an offset parameter.
-    // TODO: get rid of that.
-    pub fn iter_enumerated_range(
-        &self,
-        range: impl IndexRangeBounds<I>,
-    ) -> IndexEnumerate<I, core::slice::Iter<'_, T>>
-    where
-        I: Idx,
-    {
-        let range = range.canonicalize(self.data.len());
-        IndexEnumerate::new_usize(range.start, &self.data[range])
-    }
-    pub fn iter_enumerated_range_mut(
-        &mut self,
-        range: impl IndexRangeBounds<I>,
-    ) -> IndexEnumerate<I, core::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-    {
-        let range = range.canonicalize(self.len());
-        IndexEnumerate::new_usize(range.start, &mut self.data[range])
-    }
-
-    pub fn iter_enumerated(&self) -> IndexEnumerate<I, core::slice::Iter<'_, T>>
-    where
-        I: Idx,
-    {
-        IndexEnumerate::new(I::ZERO, &self.data)
-    }
-    pub fn iter_enumerated_mut(&mut self) -> IndexEnumerate<I, core::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-    {
-        IndexEnumerate::new(I::ZERO, &mut self.data)
-    }
-
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, alloc::vec::IntoIter<T>>
     where
         I: Idx,
     {
         IndexEnumerate::new(I::ZERO, self.data)
-    }
-
-    pub fn indices(&self) -> Indices<I> {
-        Indices::new(self.len())
     }
 
     /// same as [`From<IndexArray<I, T, N>>::from`], useful for better type inference
@@ -1146,6 +1100,12 @@ mod test {
     use indexland::Idx;
 
     use crate::{IndexSlice, IndexVec};
+
+    #[test]
+    fn drain_full_range() {
+        let mut v: IndexVec<u32, i32> = index_vec![0, 1, 2];
+        assert_eq!(v.drain(..).count(), 3);
+    }
 
     #[test]
     fn index() {

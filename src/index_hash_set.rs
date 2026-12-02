@@ -346,14 +346,15 @@ impl<I, T, S> IndexHashSet<I, T, S> {
     pub fn clear(&mut self) {
         self.data.clear();
     }
-    pub fn truncate(&mut self, end: I)
+    pub fn truncate(&mut self, len: usize) {
+        self.data.truncate(len);
+    }
+    /// Same as [`truncate`](Self::truncate), but takes the new end as an index.
+    pub fn truncate_at(&mut self, end: I)
     where
         I: Idx,
     {
-        self.data.truncate(end.into_usize());
-    }
-    pub fn truncate_len(&mut self, len: usize) {
-        self.data.truncate(len);
+        self.truncate(end.into_usize());
     }
     pub fn drain<R: IndexRangeBounds<I>>(&mut self, range: R) -> indexmap::set::Drain<'_, T> {
         self.data.drain(range.canonicalize(self.len()))
@@ -394,11 +395,8 @@ impl<I, T, S> IndexHashSet<I, T, S> {
     pub fn shrink_to_fit(&mut self) {
         self.data.shrink_to_fit();
     }
-    pub fn shrink_to(&mut self, min_cap_idx: I)
-    where
-        I: Idx,
-    {
-        self.data.shrink_to(min_cap_idx.into_usize());
+    pub fn shrink_to(&mut self, min_capacity: usize) {
+        self.data.shrink_to(min_capacity);
     }
     pub fn shrink_to_len(&mut self, min_cap: usize) {
         self.data.shrink_to(min_cap);

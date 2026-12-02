@@ -13,7 +13,7 @@ use std::{
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::{idx::Idx, index_slice::IndexSlice};
-use crate::{IndexArray, IndexRangeBounds, Indices, index_enumerate::IndexEnumerate};
+use crate::{IndexArray, index_enumerate::IndexEnumerate};
 
 use smallvec::SmallVec;
 
@@ -145,55 +145,21 @@ impl<I, T, const CAP: usize> IndexSmallVec<I, T, CAP> {
         self.data.push(v);
         id
     }
-    pub fn truncate(&mut self, end: I)
-    where
-        I: Idx,
-    {
-        self.data.truncate(end.into_usize());
-    }
-    pub fn truncate_len(&mut self, len: usize) {
+    pub fn truncate(&mut self, len: usize) {
         self.data.truncate(len);
     }
-    pub fn iter_enumerated(&self) -> IndexEnumerate<I, std::slice::Iter<'_, T>>
+    /// Same as [`truncate`](Self::truncate), but takes the new end as an index.
+    pub fn truncate_at(&mut self, end: I)
     where
         I: Idx,
     {
-        IndexEnumerate::new(I::ZERO, &self.data)
-    }
-    pub fn iter_enumerated_mut(&mut self) -> IndexEnumerate<I, std::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-    {
-        IndexEnumerate::new(I::ZERO, &mut self.data)
-    }
-    pub fn iter_enumerated_range(
-        &self,
-        range: impl IndexRangeBounds<I>,
-    ) -> IndexEnumerate<I, core::slice::Iter<'_, T>>
-    where
-        I: Idx,
-    {
-        let range = range.canonicalize(self.len());
-        IndexEnumerate::new_usize(range.start, &self.data[range])
-    }
-    pub fn iter_enumerated_range_mut(
-        &mut self,
-        range: impl IndexRangeBounds<I>,
-    ) -> IndexEnumerate<I, core::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-    {
-        let range = range.canonicalize(self.len());
-        IndexEnumerate::new_usize(range.start, &mut self.data[range])
+        self.truncate(end.into_usize());
     }
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, smallvec::IntoIter<[T; CAP]>>
     where
         I: Idx,
     {
         IndexEnumerate::new(I::ZERO, self.data)
-    }
-    pub fn indices(&self) -> Indices<I> {
-        Indices::new(self.len())
     }
     pub fn capacity(&self) -> usize {
         self.data.capacity()

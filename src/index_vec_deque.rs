@@ -113,17 +113,18 @@ impl<I, T> IndexVecDeque<I, T> {
     pub fn shrink_to_fit(&mut self) {
         self.data.shrink_to_fit();
     }
-    pub fn shrink_to(&mut self, idx: I)
-    where
-        I: Idx,
-    {
-        self.data.shrink_to(idx.into_usize());
+    pub fn shrink_to(&mut self, min_capacity: usize) {
+        self.data.shrink_to(min_capacity);
     }
-    pub fn truncate(&mut self, end: I)
+    pub fn truncate(&mut self, len: usize) {
+        self.data.truncate(len);
+    }
+    /// Same as [`truncate`](Self::truncate), but takes the new end as an index.
+    pub fn truncate_at(&mut self, end: I)
     where
         I: Idx,
     {
-        self.data.truncate(end.into_usize());
+        self.truncate(end.into_usize());
     }
     pub fn iter(&self) -> alloc::collections::vec_deque::Iter<'_, T> {
         self.data.iter()
@@ -330,18 +331,12 @@ impl<I, T> IndexVecDeque<I, T> {
         IndexSlice::from_mut_slice(self.data.make_contiguous())
     }
 
-    pub fn rotate_left(&mut self, n: I)
-    where
-        I: Idx,
-    {
-        self.data.rotate_left(n.into_usize());
+    pub fn rotate_left(&mut self, n: usize) {
+        self.data.rotate_left(n);
     }
 
-    pub fn rotate_right(&mut self, n: I)
-    where
-        I: Idx,
-    {
-        self.data.rotate_right(n.into_usize());
+    pub fn rotate_right(&mut self, n: usize) {
+        self.data.rotate_right(n);
     }
 
     pub fn binary_search(&self, x: &T) -> Result<I, I>

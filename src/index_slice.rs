@@ -621,18 +621,12 @@ impl<I, T> IndexSlice<I, T> {
         (pivot, left.into(), right.into())
     }
 
-    pub fn rotate_left(&mut self, mid: I)
-    where
-        I: Idx,
-    {
-        self.data.rotate_left(mid.into_usize());
+    pub fn rotate_left(&mut self, mid: usize) {
+        self.data.rotate_left(mid);
     }
 
-    pub fn rotate_right(&mut self, k: I)
-    where
-        I: Idx,
-    {
-        self.data.rotate_right(k.into_usize());
+    pub fn rotate_right(&mut self, k: usize) {
+        self.data.rotate_right(k);
     }
 
     pub fn fill(&mut self, value: T)

@@ -1,5 +1,5 @@
 use super::Idx;
-use crate::{IdxEnum, IndexRangeBounds, index_enumerate::IndexEnumerate, index_slice::IndexSlice};
+use crate::{IdxEnum, index_enumerate::IndexEnumerate, index_slice::IndexSlice};
 
 use core::{
     borrow::{Borrow, BorrowMut},
@@ -174,39 +174,6 @@ impl<I, T, const N: usize> IndexArray<I, T, N> {
         self.data.each_mut().into()
     }
 
-    pub fn iter_enumerated(&self) -> IndexEnumerate<I, core::slice::Iter<'_, T>>
-    where
-        I: Idx,
-    {
-        IndexEnumerate::new(I::ZERO, &self.data)
-    }
-    pub fn iter_enumerated_mut(&mut self) -> IndexEnumerate<I, core::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-    {
-        IndexEnumerate::new(I::ZERO, &mut self.data)
-    }
-    pub fn iter_enumerated_range<R: IndexRangeBounds<I>>(
-        &self,
-        range: R,
-    ) -> IndexEnumerate<I, core::slice::Iter<'_, T>>
-    where
-        I: Idx,
-    {
-        let range = range.canonicalize(self.len());
-        IndexEnumerate::new_usize(range.start, &self.data[range])
-    }
-    pub fn iter_enumerated_range_mut<R>(
-        &mut self,
-        range: R,
-    ) -> IndexEnumerate<I, core::slice::IterMut<'_, T>>
-    where
-        I: Idx,
-        R: IndexRangeBounds<I>,
-    {
-        let range = range.canonicalize(self.len());
-        IndexEnumerate::new_usize(range.start, &mut self.data[range])
-    }
     pub fn into_iter_enumerated(self) -> IndexEnumerate<I, core::array::IntoIter<T, N>>
     where
         I: Idx,
