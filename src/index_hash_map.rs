@@ -390,8 +390,7 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
         self.truncate(end.into_usize());
     }
     pub fn drain<R: IndexRangeBounds<I>>(&mut self, range: R) -> indexmap::map::Drain<'_, K, V> {
-        self.data
-            .drain(range.canonicalize(self.len()).usize_range())
+        self.data.drain(range.canonicalize(self.len()))
     }
     pub fn drain_len<R: RangeBounds<usize>>(&mut self, range: R) -> indexmap::map::Drain<'_, K, V> {
         self.data.drain(range)
@@ -522,11 +521,8 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
 
     pub fn get_index_entry(&mut self, index: I) -> Option<IndexedEntry<'_, I, K, V>>
     where
-        I: Idx + Ord,
+        I: Idx,
     {
-        if index >= self.len_idx() {
-            return None;
-        }
         Some(IndexedEntry {
             data: self.data.get_index_entry(index.into_usize())?,
             _phantom: PhantomData,
@@ -786,12 +782,6 @@ impl<'a, I, K, V> OccupiedEntry<'a, I, K, V> {
         I::from_usize(self.data.index())
     }
 
-    //TODO:
-    // #[inline]
-    // fn into_ref_mut(self) -> RefMut<'a, K, V> {
-    //     todo!()
-    // }
-
     /// Gets a reference to the entry's key in the map.
     ///
     /// Note that this is not the key that was used to find the entry. There may be an observable
@@ -921,25 +911,6 @@ impl<I, K: fmt::Debug, V: fmt::Debug> fmt::Debug for OccupiedEntry<'_, I, K, V> 
         self.data.fmt(f)
     }
 }
-
-//TODO
-/*
-impl<'a, K, V> From<IndexedEntry<'a, K, V>> for OccupiedEntry<'a, K, V> {
-    fn from(other: IndexedEntry<'a, K, V>) -> Self {
-        let IndexedEntry {
-            map: RefMut { indices, entries },
-            index,
-        } = other;
-        let hash = entries[index].hash;
-        Self {
-            entries,
-            index: indices
-                .find_entry(hash.get(), move |&i| i == index)
-                .expect("index not found"),
-        }
-    }
-}
-*/
 
 /// A view into a vacant entry in an [`IndexHashMap`].
 /// It is part of the [`Entry`] enum.

@@ -44,6 +44,7 @@ where
 {
     type Item = (I, It::Item);
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         let value = self.base_iter.next()?;
         let idx = self.next_idx;
@@ -51,10 +52,12 @@ where
         Some((I::from_usize(idx), value))
     }
 
+    #[inline]
     fn size_hint(&self) -> (usize, Option<usize>) {
         self.base_iter.size_hint()
     }
 
+    #[inline]
     fn count(self) -> usize
     where
         Self: Sized,
@@ -62,6 +65,7 @@ where
         self.base_iter.count()
     }
 
+    #[inline]
     fn nth(&mut self, n: usize) -> Option<Self::Item> {
         match self.base_iter.nth(n) {
             Some(v) => {

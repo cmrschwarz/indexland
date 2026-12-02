@@ -197,18 +197,22 @@ impl<I: Idx> IndexRangeBounds<I> for IndexRange<I> {
     type BaseRange = Range<I>;
     type IndexRange = IndexRange<I>;
     type UsizeRange = Range<usize>;
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         Range::from(self)
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         self
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         Range {
             start: self.start.into_usize(),
             end: self.end.into_usize(),
         }
     }
+    #[inline]
     fn canonicalize(self, _len: usize) -> Range<usize> {
         self.usize_range()
     }
@@ -229,12 +233,15 @@ impl<I: Idx> IndexRangeBounds<I> for IndexRangeInclusive<I> {
     /// !NOTE: this is a hack. Unfortunately, there's no way to construct an
     /// exhaustive [`RangeInclusive`] for a T that isn't `Step`, which we can't
     /// implement for `Idx` because it is unstable.
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         self
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         self
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         IndexRangeInclusive {
             start: self.start.into_usize(),
@@ -242,6 +249,7 @@ impl<I: Idx> IndexRangeBounds<I> for IndexRangeInclusive<I> {
             exclusive: self.exclusive,
         }
     }
+    #[inline]
     fn canonicalize(self, _len: usize) -> Range<usize> {
         Range {
             start: self.start.into_usize(),
@@ -262,17 +270,21 @@ impl<I: Idx> IndexRangeBounds<I> for IndexRangeFrom<I> {
     type BaseRange = RangeFrom<I>;
     type IndexRange = IndexRangeFrom<I>;
     type UsizeRange = RangeFrom<usize>;
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         RangeFrom::from(self)
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         self
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         RangeFrom {
             start: self.start.into_usize(),
         }
     }
+    #[inline]
     fn canonicalize(self, len: usize) -> Range<usize> {
         Range {
             start: self.start.into_usize(),
@@ -285,18 +297,22 @@ impl<I: Idx> IndexRangeBounds<I> for Range<I> {
     type BaseRange = Range<I>;
     type IndexRange = IndexRange<I>;
     type UsizeRange = Range<usize>;
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         self
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         IndexRange::from(self)
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         Range {
             start: self.start.into_usize(),
             end: self.end.into_usize(),
         }
     }
+    #[inline]
     fn canonicalize(self, _len: usize) -> Range<usize> {
         self.usize_range()
     }
@@ -306,12 +322,15 @@ impl<I: Idx> IndexRangeBounds<I> for RangeInclusive<I> {
     type BaseRange = RangeInclusive<I>;
     type IndexRange = IndexRangeInclusive<I>;
     type UsizeRange = RangeInclusive<usize>;
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         self
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         IndexRangeInclusive::from(self)
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         let mut range = RangeInclusive::new(self.start().into_usize(), self.end().into_usize());
         if matches!(self.end_bound(), Bound::Excluded(_)) {
@@ -323,6 +342,7 @@ impl<I: Idx> IndexRangeBounds<I> for RangeInclusive<I> {
         }
         range
     }
+    #[inline]
     fn canonicalize(self, _len: usize) -> Range<usize> {
         Range {
             start: self.start().into_usize(),
@@ -336,17 +356,21 @@ impl<I: Idx> IndexRangeBounds<I> for RangeFrom<I> {
     type BaseRange = RangeFrom<I>;
     type IndexRange = IndexRangeFrom<I>;
     type UsizeRange = RangeFrom<usize>;
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         self
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         IndexRangeFrom::from(self)
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         RangeFrom {
             start: self.start.into_usize(),
         }
     }
+    #[inline]
     fn canonicalize(self, len: usize) -> Range<usize> {
         Range {
             start: self.start.into_usize(),
@@ -359,17 +383,21 @@ impl<I: Idx> IndexRangeBounds<I> for RangeTo<I> {
     type BaseRange = RangeTo<I>;
     type IndexRange = RangeTo<I>;
     type UsizeRange = RangeTo<usize>;
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         self
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         self
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         RangeTo {
             end: self.end.into_usize(),
         }
     }
+    #[inline]
     fn canonicalize(self, _len: usize) -> Range<usize> {
         Range {
             start: 0,
@@ -383,17 +411,21 @@ impl<I: Idx> IndexRangeBounds<I> for RangeToInclusive<I> {
     type IndexRange = RangeToInclusive<I>;
     type UsizeRange = RangeToInclusive<usize>;
 
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         self
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         self
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         RangeToInclusive {
             end: self.end.into_usize(),
         }
     }
+    #[inline]
     fn canonicalize(self, _len: usize) -> Range<usize> {
         Range {
             start: 0,
@@ -406,15 +438,19 @@ impl<I> IndexRangeBounds<I> for RangeFull {
     type BaseRange = RangeFull;
     type IndexRange = RangeFull;
     type UsizeRange = RangeFull;
+    #[inline]
     fn base_range(self) -> Self::BaseRange {
         Self
     }
+    #[inline]
     fn index_range(self) -> Self::IndexRange {
         Self
     }
+    #[inline]
     fn usize_range(self) -> Self::UsizeRange {
         Self
     }
+    #[inline]
     fn canonicalize(self, len: usize) -> Range<usize> {
         Range { start: 0, end: len }
     }
@@ -422,6 +458,7 @@ impl<I> IndexRangeBounds<I> for RangeFull {
 
 impl<I: Idx + Ord + Add<Output = I>> Iterator for IndexRange<I> {
     type Item = I;
+    #[inline]
     fn next(&mut self) -> Option<I> {
         if self.start == self.end {
             return None;
@@ -432,6 +469,7 @@ impl<I: Idx + Ord + Add<Output = I>> Iterator for IndexRange<I> {
     }
 }
 impl<I: Idx + Ord + Add<Output = I> + Sub<Output = I>> DoubleEndedIterator for IndexRange<I> {
+    #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
         if self.start == self.end {
             return None;
@@ -443,6 +481,7 @@ impl<I: Idx + Ord + Add<Output = I> + Sub<Output = I>> DoubleEndedIterator for I
 
 impl<I: Idx + Ord + Add<Output = I>> Iterator for IndexRangeInclusive<I> {
     type Item = I;
+    #[inline]
     fn next(&mut self) -> Option<I> {
         let curr = self.start;
         if curr == self.end {
@@ -459,6 +498,7 @@ impl<I: Idx + Ord + Add<Output = I>> Iterator for IndexRangeInclusive<I> {
 impl<I: Idx + Ord + Add<Output = I> + Sub<Output = I>> DoubleEndedIterator
     for IndexRangeInclusive<I>
 {
+    #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
         let curr = self.end;
         if self.start == curr {
@@ -475,6 +515,7 @@ impl<I: Idx + Ord + Add<Output = I> + Sub<Output = I>> DoubleEndedIterator
 
 impl<I: Idx + Add<Output = I>> Iterator for IndexRangeFrom<I> {
     type Item = I;
+    #[inline]
     fn next(&mut self) -> Option<I> {
         let curr = self.start;
         // NOTE: this might overflow or wrap. This is intentional and the

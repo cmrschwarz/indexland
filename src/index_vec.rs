@@ -240,9 +240,7 @@ impl<I, T> IndexVec<I, T> {
     }
 
     pub fn pop_if(&mut self, predicate: impl FnOnce(&mut T) -> bool) -> Option<T> {
-        // TODO: if we decide to bump MSRV to 1.86, repace with call to `Vec::pop_if`
-        let last = self.last_mut()?;
-        if predicate(last) { self.pop() } else { None }
+        self.data.pop_if(predicate)
     }
 
     pub fn append<V: AsMut<Vec<T>>>(&mut self, mut other: V) {

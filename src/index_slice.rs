@@ -741,7 +741,7 @@ impl<I, T> IndexSlice<I, T> {
         I: Idx,
         SCI: SequenceIndex<I, IndexSlice<I, T>> + GetDisjointMutIndex<I>,
     {
-        let slice = self as *mut IndexSlice<I, T>;
+        let slice = core::ptr::from_mut(self);
         let mut arr: core::mem::MaybeUninit<[&mut SCI::Output; N]> =
             core::mem::MaybeUninit::uninit();
         let arr_ptr = arr.as_mut_ptr();
