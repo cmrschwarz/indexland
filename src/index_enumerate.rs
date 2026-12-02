@@ -9,15 +9,16 @@ pub struct IndexEnumerate<I, BaseIter> {
 }
 
 impl<I, BaseIter: Iterator> IndexEnumerate<I, BaseIter> {
+    /// Pairs each element of `base_iter` with its index, starting at `start`.
     pub fn new<IntoBaseIter: IntoIterator<IntoIter = BaseIter>>(
-        next_idx: I,
+        start: I,
         base_iter: IntoBaseIter,
     ) -> Self
     where
         I: Idx,
     {
         Self {
-            next_idx: next_idx.into_usize(),
+            next_idx: start.into_usize(),
             base_iter: base_iter.into_iter(),
             _phantom: PhantomData,
         }
@@ -67,19 +68,53 @@ where
 
     #[inline]
     fn nth(&mut self, n: usize) -> Option<Self::Item> {
-        match self.base_iter.nth(n) {
-            Some(v) => {
-                let pos = self.next_idx;
-                self.next_idx = pos + 1;
-                Some((I::from_usize(pos.into_usize() + n), v))
-            }
-            None => None,
-        }
+        let value = self.base_iter.nth(n)?;
+        let idx = self.next_idx + n;
+        self.next_idx = idx + 1;
+        Some((I::from_usize(idx), value))
     }
 }
 
+impl<I, It> DoubleEndedIterator for IndexEnumerate<I, It>
+where
+    I: Idx,
+    It: ExactSizeIterator + DoubleEndedIterator,
+{
+    #[inline]
+    fn next_back(&mut self) -> Option<Self::Item> {
+        let value = self.base_iter.next_back()?;
+        let len = self.base_iter.len();
+        Some((I::from_usize(self.next_idx + len), value))
+    }
+
+    #[inline]
+    fn nth_back(&mut self, n: usize) -> Option<Self::Item> {
+        let value = self.base_iter.nth_back(n)?;
+        let len = self.base_iter.len();
+        Some((I::from_usize(self.next_idx + len), value))
+    }
+}
+
+impl<I: Idx, It: ExactSizeIterator> ExactSizeIterator for IndexEnumerate<I, It> {
+    #[inline]
+    fn len(&self) -> usize {
+        self.base_iter.len()
+    }
+}
+
+impl<I: Idx, It: core::iter::FusedIterator> core::iter::FusedIterator for IndexEnumerate<I, It> {}
+
 #[cfg(test)]
 mod test {
+    use super::IndexEnumerate;
+
+    #[test]
+    fn nth() {
+        let mut it = IndexEnumerate::<u32, _>::new(0, [10, 11, 12, 13]);
+        assert_eq!(it.nth(1), Some((1, 11)));
+        assert_eq!(it.next(), Some((2, 12)));
+    }
+
     #[cfg(feature = "std")]
     #[test]
     fn no_overflow_in_enum() {

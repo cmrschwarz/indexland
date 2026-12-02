@@ -10,7 +10,7 @@ use core::{
     fmt::Debug,
     hash::{BuildHasher, Hash},
     marker::PhantomData,
-    ops::{Index, IndexMut, RangeBounds},
+    ops::{Index, IndexMut},
 };
 
 use indexmap::{Equivalent, IndexMap, map::Slice};
@@ -391,9 +391,6 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
     }
     pub fn drain<R: IndexRangeBounds<I>>(&mut self, range: R) -> indexmap::map::Drain<'_, K, V> {
         self.data.drain(range.canonicalize(self.len()))
-    }
-    pub fn drain_len<R: RangeBounds<usize>>(&mut self, range: R) -> indexmap::map::Drain<'_, K, V> {
-        self.data.drain(range)
     }
     pub fn split_off(&mut self, at: I) -> Self
     where

@@ -60,7 +60,7 @@ use core::{
     marker::PhantomData,
     ops::{
         Add, Bound, Range, RangeBounds, RangeFrom, RangeFull, RangeInclusive, RangeTo,
-        RangeToInclusive, Sub,
+        RangeToInclusive,
     },
 };
 
@@ -223,7 +223,11 @@ impl<I> RangeBounds<I> for IndexRangeInclusive<I> {
         Bound::Included(&self.start)
     }
     fn end_bound(&self) -> Bound<&I> {
-        Bound::Included(&self.end)
+        if self.exclusive {
+            Bound::Excluded(&self.end)
+        } else {
+            Bound::Included(&self.end)
+        }
     }
 }
 impl<I: Idx> IndexRangeBounds<I> for IndexRangeInclusive<I> {
@@ -253,7 +257,7 @@ impl<I: Idx> IndexRangeBounds<I> for IndexRangeInclusive<I> {
     fn canonicalize(self, _len: usize) -> Range<usize> {
         Range {
             start: self.start.into_usize(),
-            end: self.end.into_usize() + usize::from(self.exclusive),
+            end: self.end.into_usize() + usize::from(!self.exclusive),
         }
     }
 }
@@ -456,62 +460,91 @@ impl<I> IndexRangeBounds<I> for RangeFull {
     }
 }
 
-impl<I: Idx + Ord + Add<Output = I>> Iterator for IndexRange<I> {
+impl<I: Idx> Iterator for IndexRange<I> {
     type Item = I;
     #[inline]
     fn next(&mut self) -> Option<I> {
-        if self.start == self.end {
+        let start = self.start.into_usize();
+        if start >= self.end.into_usize() {
             return None;
         }
         let curr = self.start;
-        self.start = self.start + I::ONE;
+        self.start = I::from_usize(start + 1);
         Some(curr)
     }
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let len = self
+            .end
+            .into_usize()
+            .saturating_sub(self.start.into_usize());
+        (len, Some(len))
+    }
 }
-impl<I: Idx + Ord + Add<Output = I> + Sub<Output = I>> DoubleEndedIterator for IndexRange<I> {
+impl<I: Idx> DoubleEndedIterator for IndexRange<I> {
     #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
-        if self.start == self.end {
+        let end = self.end.into_usize();
+        if self.start.into_usize() >= end {
             return None;
         }
-        self.end = self.end - I::ONE;
+        self.end = I::from_usize(end - 1);
         Some(self.end)
     }
 }
+impl<I: Idx> ExactSizeIterator for IndexRange<I> {}
+impl<I: Idx> core::iter::FusedIterator for IndexRange<I> {}
 
-impl<I: Idx + Ord + Add<Output = I>> Iterator for IndexRangeInclusive<I> {
+impl<I: Idx> IndexRangeInclusive<I> {
+    fn remaining(&self) -> usize {
+        if self.exclusive {
+            return 0;
+        }
+        (self.end.into_usize() + 1).saturating_sub(self.start.into_usize())
+    }
+}
+impl<I: Idx> Iterator for IndexRangeInclusive<I> {
     type Item = I;
     #[inline]
     fn next(&mut self) -> Option<I> {
+        let start = self.start.into_usize();
+        let end = self.end.into_usize();
+        if self.exclusive || start > end {
+            return None;
+        }
         let curr = self.start;
-        if curr == self.end {
-            if self.exclusive {
-                return None;
-            }
+        if start == end {
             self.exclusive = true;
         } else {
-            self.start = self.start + I::ONE;
+            self.start = I::from_usize(start + 1);
         }
         Some(curr)
     }
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let len = self.remaining();
+        (len, Some(len))
+    }
 }
-impl<I: Idx + Ord + Add<Output = I> + Sub<Output = I>> DoubleEndedIterator
-    for IndexRangeInclusive<I>
-{
+impl<I: Idx> DoubleEndedIterator for IndexRangeInclusive<I> {
     #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
+        let start = self.start.into_usize();
+        let end = self.end.into_usize();
+        if self.exclusive || start > end {
+            return None;
+        }
         let curr = self.end;
-        if self.start == curr {
-            if self.exclusive {
-                return None;
-            }
+        if start == end {
             self.exclusive = true;
         } else {
-            self.end = self.end - I::ONE;
+            self.end = I::from_usize(end - 1);
         }
         Some(curr)
     }
 }
+impl<I: Idx> ExactSizeIterator for IndexRangeInclusive<I> {}
+impl<I: Idx> core::iter::FusedIterator for IndexRangeInclusive<I> {}
 
 impl<I: Idx + Add<Output = I>> Iterator for IndexRangeFrom<I> {
     type Item = I;
@@ -610,3 +643,25 @@ impl<I: Idx> DoubleEndedIterator for Indices<I> {
 
 impl<I: Idx> ExactSizeIterator for Indices<I> {}
 impl<I: Idx> core::iter::FusedIterator for Indices<I> {}
+
+#[cfg(test)]
+mod test {
+    use super::{IndexRangeBounds, IndexRangeInclusive};
+
+    #[test]
+    #[allow(clippy::reversed_empty_ranges)]
+    fn reversed_range_is_empty() {
+        assert_eq!((3u32..1).index_range().count(), 0);
+        assert_eq!((3u32..=1).index_range().count(), 0);
+    }
+
+    #[test]
+    fn inclusive_canonicalize() {
+        let r = IndexRangeInclusive {
+            start: 2u32,
+            end: 4,
+            exclusive: false,
+        };
+        assert_eq!(r.canonicalize(10), 2..5);
+    }
+}
