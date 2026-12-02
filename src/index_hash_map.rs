@@ -15,7 +15,7 @@ use core::{
 
 use indexmap::{Equivalent, IndexMap, map::Slice};
 
-use super::{idx::Idx, index_range::IndexRange};
+use super::{idx::Idx, index_range::Indices};
 
 /// Create an [`IndexHashMap`] containing the arguments.
 ///
@@ -446,11 +446,8 @@ impl<I, K, V, S> IndexHashMap<I, K, V, S> {
         &mut self.data
     }
 
-    pub fn indices(&self) -> IndexRange<I>
-    where
-        I: Idx,
-    {
-        IndexRange::new(I::ZERO..self.len_idx())
+    pub fn indices(&self) -> Indices<I> {
+        Indices::new(self.len())
     }
 
     pub fn entry(&mut self, key: K) -> Entry<'_, I, K, V>

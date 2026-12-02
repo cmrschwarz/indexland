@@ -13,7 +13,7 @@ use std::{
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::{idx::Idx, index_slice::IndexSlice};
-use crate::{IndexArray, IndexRange, IndexRangeBounds, index_enumerate::IndexEnumerate};
+use crate::{IndexArray, IndexRangeBounds, Indices, index_enumerate::IndexEnumerate};
 
 use smallvec::SmallVec;
 
@@ -192,11 +192,8 @@ impl<I, T, const CAP: usize> IndexSmallVec<I, T, CAP> {
     {
         IndexEnumerate::new(I::ZERO, self.data)
     }
-    pub fn indices(&self) -> IndexRange<I>
-    where
-        I: Idx,
-    {
-        IndexRange::new(I::ZERO..self.len_idx())
+    pub fn indices(&self) -> Indices<I> {
+        Indices::new(self.len())
     }
     pub fn capacity(&self) -> usize {
         self.data.capacity()

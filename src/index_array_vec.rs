@@ -9,7 +9,7 @@ use core::{
 
 use arrayvec::{ArrayVec, CapacityError};
 
-use crate::{IdxCompat, IndexArray, IndexRange, IndexRangeBounds, index_enumerate::IndexEnumerate};
+use crate::{IdxCompat, IndexArray, IndexRangeBounds, Indices, index_enumerate::IndexEnumerate};
 
 use super::{idx::Idx, index_slice::IndexSlice};
 
@@ -343,11 +343,8 @@ impl<I, T, const CAP: usize> IndexArrayVec<I, T, CAP> {
     {
         IndexEnumerate::new(I::ZERO, self)
     }
-    pub fn indices(&self) -> IndexRange<I>
-    where
-        I: Idx,
-    {
-        IndexRange::new(I::ZERO..self.len_idx())
+    pub fn indices(&self) -> Indices<I> {
+        Indices::new(self.len())
     }
     pub fn capacity(&self) -> usize {
         CAP

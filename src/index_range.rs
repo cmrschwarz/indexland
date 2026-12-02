@@ -56,9 +56,12 @@
 //! }
 //! ```
 use crate::Idx;
-use core::ops::{
-    Add, Bound, Range, RangeBounds, RangeFrom, RangeFull, RangeInclusive, RangeTo,
-    RangeToInclusive, Sub,
+use core::{
+    marker::PhantomData,
+    ops::{
+        Add, Bound, Range, RangeBounds, RangeFrom, RangeFull, RangeInclusive, RangeTo,
+        RangeToInclusive, Sub,
+    },
 };
 
 pub trait IndexRangeBounds<I>: RangeBounds<I> {
@@ -480,3 +483,89 @@ impl<I: Idx + Add<Output = I>> Iterator for IndexRangeFrom<I> {
         Some(curr)
     }
 }
+
+/// Iterator over the indices of a sequence, returned by e.g.
+/// [`IndexSlice::indices`](crate::IndexSlice::indices).
+///
+/// This unfortunately can't simply be an [`IndexRange<I>`], since its
+/// exclusive end would be out of range for e.g. a full [`IdxEnum`](crate::IdxEnum).
+/// Using [`IndexRangeInclusive`] instead would drag along its awkward `exclusive`
+/// flag, a design we inherit from Rust std.
+/// So we simply store `usize`s and convert on yield.
+pub struct Indices<I> {
+    start: usize,
+    end: usize,
+    _phantom: PhantomData<fn() -> I>,
+}
+
+impl<I> Indices<I> {
+    /// Yields the indices `0..len`.
+    pub fn new(len: usize) -> Self {
+        Self {
+            start: 0,
+            end: len,
+            _phantom: PhantomData,
+        }
+    }
+}
+
+impl<I> Clone for Indices<I> {
+    fn clone(&self) -> Self {
+        Self {
+            start: self.start,
+            end: self.end,
+            _phantom: PhantomData,
+        }
+    }
+}
+
+impl<I> core::fmt::Debug for Indices<I> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Indices")
+            .field("start", &self.start)
+            .field("end", &self.end)
+            .finish()
+    }
+}
+
+impl<I: Idx> Iterator for Indices<I> {
+    type Item = I;
+    #[inline]
+    fn next(&mut self) -> Option<I> {
+        if self.start >= self.end {
+            return None;
+        }
+        let curr = self.start;
+        self.start += 1;
+        Some(I::from_usize(curr))
+    }
+    #[inline]
+    fn nth(&mut self, n: usize) -> Option<I> {
+        self.start = self.start.saturating_add(n).min(self.end);
+        self.next()
+    }
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let len = self.end - self.start;
+        (len, Some(len))
+    }
+}
+
+impl<I: Idx> DoubleEndedIterator for Indices<I> {
+    #[inline]
+    fn next_back(&mut self) -> Option<I> {
+        if self.start >= self.end {
+            return None;
+        }
+        self.end -= 1;
+        Some(I::from_usize(self.end))
+    }
+    #[inline]
+    fn nth_back(&mut self, n: usize) -> Option<I> {
+        self.end = self.end.saturating_sub(n).max(self.start);
+        self.next_back()
+    }
+}
+
+impl<I: Idx> ExactSizeIterator for Indices<I> {}
+impl<I: Idx> core::iter::FusedIterator for Indices<I> {}

@@ -1,6 +1,6 @@
 use super::Idx;
 use crate::{
-    IdxCompat, IndexArray, IndexRange, IndexRangeBounds,
+    IdxCompat, IndexArray, IndexRangeBounds, Indices,
     index_enumerate::IndexEnumerate,
     sequence::{Sequence, SequenceIndex, SequenceMut, UnsafeSequence, UnsafeSequenceMut},
 };
@@ -928,11 +928,8 @@ impl<I, T> IndexSlice<I, T> {
         IndexEnumerate::new_usize(range.start, &mut self.data[range])
     }
 
-    pub fn indices(&self) -> IndexRange<I>
-    where
-        I: Idx,
-    {
-        IndexRange::new(I::ZERO..self.len_idx())
+    pub fn indices(&self) -> Indices<I> {
+        Indices::new(self.len())
     }
 
     #[cfg(feature = "serde")]
@@ -2173,25 +2170,31 @@ where
 
 #[cfg(all(test, feature = "derive"))]
 mod test {
+    use crate::{Idx, IndexArray, IndexSlice, index_array};
+
+    #[derive(Idx)]
+    enum I {
+        A,
+        B,
+        C,
+        D,
+        E,
+    }
+
     #[test]
     fn iter_enumerated_range() {
-        let s = crate::IndexSlice::<u32, i32>::from_slice(&[00, 11, 22, 33]);
+        let s = IndexSlice::<u32, i32>::from_slice(&[00, 11, 22, 33]);
         assert!(s.iter_enumerated_range(2..).eq([(2, &22), (3, &33)]));
     }
 
     #[test]
+    fn indices_full_enum() {
+        let arr: IndexArray<I, i32, 5> = index_array![1, 2, 3, 4, 5];
+        assert!(arr.indices().eq([I::A, I::B, I::C, I::D, I::E]));
+    }
+
+    #[test]
     fn get_disjoint_mut() {
-        use crate::{Idx, IndexArray, index_array};
-
-        #[derive(Idx)]
-        enum I {
-            A,
-            B,
-            C,
-            D,
-            E,
-        }
-
         let mut arr: IndexArray<usize, i32, 5> = index_array![1, 2, 3, 4, 5];
 
         let [arr_slice_1, arr_slice_2] = arr.get_disjoint_mut([0..=1, 3..=4]).unwrap();

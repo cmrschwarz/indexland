@@ -15,7 +15,7 @@ use crate::{IdxCompat, IndexArray, IndexRangeBounds, IndexVec, index_enumerate::
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use super::{idx::Idx, index_range::IndexRange, index_slice::IndexSlice};
+use super::{idx::Idx, index_range::Indices, index_slice::IndexSlice};
 
 /// Create an [`IndexVecDeque`] containing the arguments.
 ///
@@ -408,11 +408,8 @@ impl<I, T> IndexVecDeque<I, T> {
     {
         IndexEnumerate::new(I::ZERO, self.data)
     }
-    pub fn indices(&self) -> IndexRange<I>
-    where
-        I: Idx,
-    {
-        IndexRange::new(I::ZERO..self.len_idx())
+    pub fn indices(&self) -> Indices<I> {
+        Indices::new(self.len())
     }
 
     /// same as [`From<IndexArray<I, T, N>>::from`], useful for better type inference

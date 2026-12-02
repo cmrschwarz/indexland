@@ -1,4 +1,4 @@
-use super::{idx::Idx, index_range::IndexRange};
+use super::{idx::Idx, index_range::Indices};
 use crate::{
     IdxCompat, IndexArray, IndexRangeBounds,
     index_enumerate::IndexEnumerate,
@@ -836,11 +836,8 @@ impl<I, T, S> IndexHashSet<I, T, S> {
         &mut self.data
     }
 
-    pub fn indices(&self) -> IndexRange<I>
-    where
-        I: Idx,
-    {
-        IndexRange::new(I::ZERO..self.len_idx())
+    pub fn indices(&self) -> Indices<I> {
+        Indices::new(self.len())
     }
 
     /// same as [`From<IndexArray<I, T, N>>::from`], useful for better type inference
